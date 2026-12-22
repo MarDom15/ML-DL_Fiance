@@ -1,0 +1,9 @@
+observation,version,regime,days,mean_episode_days,std_of_returns,share_moves_over_5pct
+return,causal,calm,3546,53.7273,0.8507,0.0003
+return,causal,turbulent,984,14.9091,1.9936,0.0254
+return,leaky,calm,3142,112.2143,0.6748,0.0000
+return,leaky,turbulent,1388,47.8621,1.9017,0.0187
+range,causal,calm,3194,49.1385,0.7614,0.0000
+range,causal,turbulent,1336,20.2424,1.8605,0.0195
+range,leaky,calm,2636,101.3846,0.6204,0.0000
+range,leaky,turbulent,1894,70.1481,1.6940,0.0137

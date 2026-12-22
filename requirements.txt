@@ -4,3 +4,4 @@ scikit-learn==1.10.0
 xgboost==3.5.0
 matplotlib==3.11.2
 pytest==9.2.0
+hmmlearn==0.3.3

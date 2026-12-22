@@ -1,0 +1,5 @@
+forecast,mean_log_density
+Constant volatility,-1.5989
+EWMA volatility,-1.3665
+HMM on daily return,-1.3999
+HMM on daily range,-1.3926
