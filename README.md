@@ -4,10 +4,10 @@ In December 2024 I tried to predict the Bitcoin price and obtained R² = 0.9995.
 This repository shows why. The next steps will estimate market regimes and the uncertainty of forecasts,
 instead of trying to predict the price itself.
 
-**Status:** step 1 of 3 is finished.
+**Status:** steps 1 and 2 of 3 are finished.
 
 1. **Information leakage:** what remains of the original result after a correct evaluation (done)
-2. **Market regimes:** calm and turbulent phases with a hidden Markov model, using past data only (planned)
+2. **Market regimes:** calm and turbulent phases with a hidden Markov model, using past data only (done)
 3. **Conformal prediction:** 90% intervals and their coverage in each regime (planned)
 
 ## Step 1: what went wrong
@@ -48,6 +48,50 @@ All 15 results are in [`results/leakage_study.csv`](results/leakage_study.csv).
 **Limits:** one asset, one chronological split (test period from December 2023) and default model settings.
 The small differences around zero in setups 3 to 5 were not tested for significance.
 
+## Step 2: calm and turbulent phases
+
+A hidden Markov model assumes that each day belongs to a hidden state, here calm or turbulent, and that the market
+moves between states with fixed probabilities. For each day, the forecast uses only earlier days: the parameters are
+re-estimated every 30 days, and the state probabilities are updated daily with the forward filter. The first 500 days
+are used for training only, which leaves 1,300 forecast days from May 2021.
+
+I compared two observations, and for each one a *causal* version (past data only) and a *leaky* version
+(the whole sample, future included):
+
+| Observation | Version | Turbulent days | Return std, calm | Return std, turbulent |
+|---|---|---|---|---|
+| Daily return | causal | 33 | 3.08% | 3.01% |
+| Daily return | leaky | 253 | 1.59% | 6.20% |
+| Daily range (high / low) | **causal** | 462 | 2.83% | 3.49% |
+| Daily range (high / low) | leaky | 598 | 2.18% | 3.88% |
+
+![Turbulent phases, causal and leaky versions](figures/regimes.png)
+
+What this shows:
+
+- **Looking at the future exaggerates the regimes.** On daily returns, the leaky version seems to separate calm and
+  turbulent days perfectly, but it uses the return of the day it labels. The causal version finds no difference.
+- **On daily returns, the model finds isolated extreme days, not phases.** I started with this version, and it failed.
+  I then switched to the daily range, a more precise measure of daily volatility.
+- **With the daily range, the causal phases are usable but modest.** Turbulent days are 1.24 times as volatile as calm
+  ones (95% block-bootstrap interval: 1.02 to 1.39), and a turbulent phase lasts 8 days on average.
+
+Average log density of the next return (higher is better):
+
+| Forecast | Score |
+|---|---|
+| Constant volatility | -2.572 |
+| EWMA volatility | -2.528 |
+| HMM on daily range | -2.497 |
+| HMM on daily return | -2.464 |
+
+The HMM on returns scores best although its regimes are not usable, probably because mixing two normal distributions
+allows for extreme days. A good density score is therefore not evidence of real regimes.
+
+**Limits:** the switch to the daily range was made after seeing the first result on the same data, so it still has to be
+confirmed on another asset. The bootstrap does not account for this choice. The score differences were not tested for
+significance.
+
 ## Data
 
 `data/btc_usd_daily.csv`: daily BTC-USD prices from Yahoo Finance, 1 January 2020 to 5 December 2024 (1,801 days, no gaps).
@@ -60,6 +104,8 @@ Tested with Python 3.13.
 pip install -r requirements.txt
 python src/leakage_study.py
 python src/plot_leakage.py
+python src/regimes.py
+python src/plot_regimes.py
 python -m pytest
 ```
 
