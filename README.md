@@ -88,13 +88,31 @@ Average log density of the next return (higher is better):
 The HMM on returns scores best although its regimes are not usable, probably because mixing two normal distributions
 allows for extreme days. A good density score is therefore not evidence of real regimes.
 
-**Limits:** the switch to the daily range was made after seeing the first result on the same data, so it still has to be
-confirmed on another asset. The bootstrap does not account for this choice. The score differences were not tested for
-significance.
+### Check on the S&P 500
+
+The switch to the daily range was made after seeing the first Bitcoin result. I therefore ran exactly the same code and
+settings on another market, the S&P 500 (4,530 forecast days from December 2000 to December 2018, including the 2008 crisis):
+
+| Observation | Version | Turbulent days | Return std, calm | Return std, turbulent |
+|---|---|---|---|---|
+| Daily return | causal | 984 | 0.85% | 1.99% |
+| Daily range (high / low) | **causal** | 1,336 | 0.76% | 1.86% |
+
+- **The daily range works here too, and more clearly.** Turbulent days are 2.4 times as volatile as calm ones
+  (95% block-bootstrap interval: 2.08 to 2.84), and a turbulent phase lasts 20 days on average.
+- **The failure on daily returns is specific to Bitcoin.** On the S&P 500, both observations give usable phases.
+- **The HMM does not beat a simple method here.** EWMA volatility has the best density score (-1.367, against -1.393
+  for the HMM on the daily range).
+
+**Limits:** the Bitcoin bootstrap interval does not account for the change of observation. The score differences were
+not tested for significance.
 
 ## Data
 
 `data/btc_usd_daily.csv`: daily BTC-USD prices from Yahoo Finance, 1 January 2020 to 5 December 2024 (1,801 days, no gaps).
+
+`data/sp500_daily.csv`: daily S&P 500 prices, 4 January 1999 to 31 December 2018 (5,031 trading days), exported from the
+example data of the Python package [`arch`](https://github.com/bashtage/arch) 9.0.0.
 
 ## Run it
 

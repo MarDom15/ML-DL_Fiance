@@ -1,4 +1,4 @@
-"""Draw figures/regimes.png from results/regimes_daily.csv.
+"""Draw figures/regimes.png from results/regimes_daily_btc.csv.
 
 Run after regimes.py, from the repository root:  python src/plot_regimes.py
 """
@@ -19,7 +19,7 @@ PANELS = [
 
 
 def main():
-    daily = pd.read_csv(ROOT / "results" / "regimes_daily.csv", index_col="date", parse_dates=True)
+    daily = pd.read_csv(ROOT / "results" / "regimes_daily_btc.csv", index_col="date", parse_dates=True)
     close = load_prices()["close"].loc[daily.index] / 1000
 
     fig, axes = plt.subplots(2, 1, figsize=(9, 6), sharex=True)

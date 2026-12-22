@@ -24,6 +24,7 @@ from scipy.stats import norm
 from leakage_study import load_prices
 
 ROOT = Path(__file__).resolve().parents[1]
+ASSETS = {"btc": ROOT / "data" / "btc_usd_daily.csv", "sp500": ROOT / "data" / "sp500_daily.csv"}
 FIRST_TRAINING_DAYS = 500
 REFIT_EVERY = 30
 N_STARTS = 5
@@ -140,8 +141,9 @@ def volatility_ratio_interval(returns, p_turbulent, seed=0):
     return np.quantile(ratios, [0.025, 0.975])
 
 
-def main():
-    series = daily_series(load_prices())
+def study_asset(prices):
+    """Return the daily probabilities, the regime summary and the forecast scores for one asset."""
+    series = daily_series(prices)
     returns = series["return"]
     days = returns.index[FIRST_TRAINING_DAYS:]
     daily = pd.DataFrame({"return": returns.loc[days]})
@@ -158,18 +160,23 @@ def main():
             summary.insert(0, "observation", label)
             summaries.append(summary)
 
-    summary = pd.concat(summaries)
     scores = pd.DataFrame({"mean_log_density": {k: v.mean() for k, v in densities.items()}})
     scores.index.name = "forecast"
+    return daily, pd.concat(summaries), scores
 
+
+def main():
     out = ROOT / "results"
-    daily.to_csv(out / "regimes_daily.csv", float_format="%.4f")
-    summary.to_csv(out / "regimes_summary.csv", index=False, float_format="%.4f")
-    scores.to_csv(out / "regimes_forecast_scores.csv", float_format="%.4f")
-    print(summary.to_string(index=False, float_format="%.3f"))
-    print(scores.to_string(float_format="%.4f"))
-    low, high = volatility_ratio_interval(daily["return"], daily["p_turbulent_range_causal"])
-    print(f"Volatility ratio turbulent / calm, causal range model: 95% interval {low:.2f} to {high:.2f}")
+    for asset, path in ASSETS.items():
+        daily, summary, scores = study_asset(load_prices(path))
+        daily.to_csv(out / f"regimes_daily_{asset}.csv", float_format="%.4f")
+        summary.to_csv(out / f"regimes_summary_{asset}.csv", index=False, float_format="%.4f")
+        scores.to_csv(out / f"regimes_forecast_scores_{asset}.csv", float_format="%.4f")
+        print(f"\n{asset}: forecasts from {daily.index[0].date()} to {daily.index[-1].date()}")
+        print(summary.to_string(index=False, float_format="%.3f"))
+        print(scores.to_string(float_format="%.4f"))
+        low, high = volatility_ratio_interval(daily["return"], daily["p_turbulent_range_causal"])
+        print(f"Volatility ratio turbulent / calm, causal range model: 95% interval {low:.2f} to {high:.2f}")
 
 
 if __name__ == "__main__":
