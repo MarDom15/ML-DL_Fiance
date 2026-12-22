@@ -1,14 +1,14 @@
 # Bitcoin: from an illusory R² to honest uncertainty
 
 In December 2024 I tried to predict the Bitcoin price and obtained R² = 0.9995. That result was wrong.
-This repository shows why. The next steps will estimate market regimes and the uncertainty of forecasts,
+This repository shows why. It then estimates market regimes and the uncertainty of forecasts,
 instead of trying to predict the price itself.
 
-**Status:** steps 1 and 2 of 3 are finished.
+**Status:** all three steps are finished.
 
 1. **Information leakage:** what remains of the original result after a correct evaluation (done)
 2. **Market regimes:** calm and turbulent phases with a hidden Markov model, using past data only (done)
-3. **Conformal prediction:** 90% intervals and their coverage in each regime (planned)
+3. **Conformal prediction:** 90% intervals and their coverage in each regime (done)
 
 ## Step 1: what went wrong
 
@@ -107,6 +107,47 @@ settings on another market, the S&P 500 (4,530 forecast days from December 2000 
 **Limits:** the Bitcoin bootstrap interval does not account for the change of observation. The score differences were
 not tested for significance.
 
+## Step 3: 90% intervals
+
+Step 1 found no usable prediction of the return, so the point forecast is zero and every interval is [-width, +width].
+The width comes from the absolute returns of the last 250 days. Three methods choose it differently:
+
+- **Split conformal:** every past day counts the same. The core is one short function, [`src/interval.py`](src/interval.py).
+- **Adaptive conformal inference (ACI, Gibbs and Candès, 2021):** the interval becomes wider after a miss and slightly
+  narrower after a hit.
+- **Regime-weighted:** a past day counts more if it was probably in the same regime as today, according to step 2.
+
+A 90% interval should contain the return on 90% of the days, ideally also within turbulent phases:
+
+| Market | Days | Number | Split | ACI | Regime-weighted |
+|---|---|---|---|---|---|
+| S&P 500 | all | 4,280 | 89.5% | 89.8% | 90.6% |
+| S&P 500 | calm | 3,067 | 93.3% | 91.8% | 91.7% |
+| S&P 500 | turbulent | 1,213 | 79.9% | 84.7% | 87.9% |
+| S&P 500 | Sep 2008 to Mar 2009 | 146 | 71.9% | 86.3% | 73.3% |
+| Bitcoin | all | 1,050 | 90.4% | 90.0% | 91.0% |
+| Bitcoin | calm | 772 | 90.5% | 90.2% | 90.8% |
+| Bitcoin | turbulent | 278 | 89.9% | 89.6% | 91.4% |
+
+![Coverage of the three methods by regime](figures/conformal.png)
+
+What this shows:
+
+- **Good average coverage can hide failures.** On the S&P 500, split conformal covers 89.5% of all days but only 79.9%
+  of turbulent days.
+- **Knowing the regime helps on the S&P 500.** Regime weighting covers 87.9% of turbulent days and has a better interval
+  score than split conformal (95% block-bootstrap interval of the difference: -0.44 to -0.23, lower is better). For ACI,
+  the difference is not clear (-0.33 to 0.04).
+- **It did not help in the 2008 crisis.** On average, 90% of the 250 calibration days were already labelled turbulent, so
+  the weights changed almost nothing. Two regimes cannot tell an ordinary turbulent phase from an extreme one. ACI does
+  better because it reacts to its own misses, but it also needs intervals 1.7 times as wide as split conformal.
+- **On Bitcoin, the methods are equivalent.** Its phases differ less, and split conformal is already close to 90%.
+
+**Limits:** two markets and one setting per method (250 days, ACI step 0.005, 90%). The 2008 result covers only 146
+dependent days from a single crisis. The conformal guarantee assumes exchangeable days, which does not hold here: the
+coverage above is measured, not guaranteed. A method based on current volatility was not compared, although EWMA
+volatility gave better density forecasts than the regimes in step 2.
+
 ## Data
 
 `data/btc_usd_daily.csv`: daily BTC-USD prices from Yahoo Finance, 1 January 2020 to 5 December 2024 (1,801 days, no gaps).
@@ -124,6 +165,8 @@ python src/leakage_study.py
 python src/plot_leakage.py
 python src/regimes.py
 python src/plot_regimes.py
+python src/conformal.py
+python src/plot_conformal.py
 python -m pytest
 ```
 

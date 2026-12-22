@@ -1,0 +1,13 @@
+days,method,n,turbulent_share_in_calibration,coverage,coverage_low,coverage_high,infinite_days,mean_width,interval_score
+all days,split,1050,0.2931,0.9038,0.8827,0.9240,0,4.6462,13.7990
+all days,aci,1050,0.2931,0.9000,0.8798,0.9192,0,4.5043,13.8410
+all days,regime,1050,0.2931,0.9095,0.8894,0.9279,0,4.6937,13.8395
+calm,split,772,0.2668,0.9054,0.8821,0.9280,0,4.5766,13.3937
+calm,aci,772,0.2668,0.9016,0.8789,0.9241,0,4.3490,13.4335
+calm,regime,772,0.2668,0.9080,0.8858,0.9306,0,4.5216,13.3801
+turbulent,split,278,0.3662,0.8993,0.8577,0.9362,0,4.8395,14.9245
+turbulent,aci,278,0.3662,0.8957,0.8566,0.9300,0,4.9356,14.9727
+turbulent,regime,278,0.3662,0.9137,0.8741,0.9443,0,5.1715,15.1153
+"Terra and FTX, May to Nov 2022",split,214,0.3862,0.9112,,,0,5.6936,17.9674
+"Terra and FTX, May to Nov 2022",aci,214,0.3862,0.9112,,,0,5.7518,18.1054
+"Terra and FTX, May to Nov 2022",regime,214,0.3862,0.9159,,,0,5.6563,17.8351
