@@ -1,0 +1,16 @@
+setup,model,r2,rmse,naive_rmse,skill_vs_naive
+1. Original (2024),Linear regression,0.9995,448.9248,1246.4177,0.8703
+1. Original (2024),Random forest,0.9994,496.0431,1246.4177,0.8416
+1. Original (2024),XGBoost,0.9987,736.1820,1246.4177,0.6511
+2. Chronological split only,Linear regression,0.9978,601.7449,1857.1485,0.8950
+2. Chronological split only,Random forest,0.6501,7594.5452,1857.1485,-15.7228
+2. Chronological split only,XGBoost,0.5893,8227.6665,1857.1485,-18.6273
+3. Next-day target only,Linear regression,0.9955,1320.0089,1315.9655,-0.0062
+3. Next-day target only,Random forest,0.9948,1423.3144,1315.9655,-0.1698
+3. Next-day target only,XGBoost,0.9916,1806.4843,1315.9655,-0.8844
+4. Both corrected,Linear regression,0.9796,1793.5226,1773.5294,-0.0227
+4. Both corrected,Random forest,0.5442,8485.3725,1773.5294,-21.8910
+4. Both corrected,XGBoost,0.5180,8725.9035,1773.5294,-23.2072
+"5. Both corrected, returns",Linear regression,-0.0012,2.7585,2.7671,0.0062
+"5. Both corrected, returns",Random forest,-0.7068,3.6018,2.7671,-0.6944
+"5. Both corrected, returns",XGBoost,-0.4619,3.3335,2.7671,-0.4513
